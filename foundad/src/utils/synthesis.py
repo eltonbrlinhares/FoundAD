@@ -49,13 +49,13 @@ def generate_target_foreground_mask(img: np.ndarray, subclass: str) -> np.ndarra
         _, target_foreground_mask = cv2.threshold(img_np_uint8[:, :, 2], 100, 255,
                                                     cv2.THRESH_BINARY | cv2.THRESH_TRIANGLE)
         target_foreground_mask = target_foreground_mask.astype(bool).astype(int)
-        target_foreground_mask = morphology.closing(target_foreground_mask, morphology.square(8))
-        target_foreground_mask = morphology.opening(target_foreground_mask, morphology.square(3))
+        target_foreground_mask = morphology.closing(target_foreground_mask, np.ones((8, 8), dtype=bool))
+        target_foreground_mask = morphology.opening(target_foreground_mask, np.ones((3, 3), dtype=bool))
     elif subclass in ['candle', 'cashew', 'chewinggum', 'fryum', 'macaroni1', 'macaroni2', 'pipe_fryum']:
         _, target_foreground_mask = cv2.threshold(img_gray, 100, 255, cv2.THRESH_BINARY | cv2.THRESH_OTSU)
         target_foreground_mask = target_foreground_mask.astype(bool).astype(int)
-        target_foreground_mask = morphology.closing(target_foreground_mask, morphology.square(3))
-        target_foreground_mask = morphology.opening(target_foreground_mask, morphology.square(3))
+        target_foreground_mask = morphology.closing(target_foreground_mask, np.ones((3, 3), dtype=bool))
+        target_foreground_mask = morphology.opening(target_foreground_mask, np.ones((3, 3), dtype=bool))
     elif subclass in ['bracket_black', 'bracket_brown', 'connector']:
         img_seg = img_np_uint8[:, :, 1]
         _, target_background_mask = cv2.threshold(img_seg, 100, 255, cv2.THRESH_BINARY | cv2.THRESH_OTSU)
@@ -75,9 +75,9 @@ def generate_target_foreground_mask(img: np.ndarray, subclass: str) -> np.ndarra
         raise NotImplementedError("Unsupported foreground segmentation category")
 
     target_foreground_mask = morphology.closing(
-        target_foreground_mask, morphology.square(6))
+        target_foreground_mask, np.ones((6, 6), dtype=bool))
     target_foreground_mask = morphology.opening(
-        target_foreground_mask, morphology.square(6))
+        target_foreground_mask, np.ones((6, 6), dtype=bool))
 
     return target_foreground_mask
 

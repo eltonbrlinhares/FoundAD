@@ -2,6 +2,7 @@
 import multiprocessing as mp
 from typing import Any, Dict, Tuple, Optional, List
 import importlib   
+import os
 import yaml, numpy as np, torch
 import torch.nn as nn
 from PIL import Image
@@ -55,7 +56,11 @@ class VisionModule(nn.Module):
         if model == "dinov2":
             enc = torch.hub.load("facebookresearch/dinov2", "dinov2_vitb14").eval(); num_patches, embed_dim = enc.patch_embed.num_patches, enc.embed_dim
         elif model == "dinov3":
-            enc = torch.hub.load("facebookresearch/dinov3", 'dinov3_vitb16', source="github").eval()
+            # DINOv3 weights are gated: set DINOV3_WEIGHTS to a local .pth path or to the
+            # download URL received from Meta (https://ai.meta.com/resources/models-and-libraries/dinov3-downloads/).
+            dinov3_weights = os.environ.get("DINOV3_WEIGHTS")
+            hub_kwargs = {"weights": dinov3_weights} if dinov3_weights else {}
+            enc = torch.hub.load("facebookresearch/dinov3", 'dinov3_vitb16', source="github", **hub_kwargs).eval()
             num_patches, embed_dim = enc.patch_embed.num_patches, enc.embed_dim
         elif model == "dino":
             enc = torch.hub.load("facebookresearch/dino:main", "dino_vitb16").eval(); num_patches, embed_dim = 1024, enc.embed_dim
