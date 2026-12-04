@@ -73,7 +73,7 @@ def process_main(rank: int, cfg_dict: dict, world_size: int):
                 params["logging"]["folder"] = os.path.join(saved_params["logging"]["folder"],f"eval/{str(params['ckpt_step'])}")
             AD(args=params)
         else:
-            print("No ckpt path is found.")
+            raise FileNotFoundError(f"No ckpt path is found: {saved_path}")
     elif mode == "demo":
         load_path = os.path.join('logs', cfg_dict['data']['data_name'], params.get('model_name','')+cfg_dict['diy_name'])
         saved_path = os.path.join(load_path,"params.yaml")
@@ -87,7 +87,7 @@ def process_main(rank: int, cfg_dict: dict, world_size: int):
             print(f"loading {params['ckpt_path']}...")
             _demo(params["ckpt_path"], params)
         else:
-            print("No ckpt is found.")
+            raise FileNotFoundError(f"No ckpt is found: {saved_path}")
     else:
         if rank == 0:
             logger.error(f"Unknown mode: {mode}")
@@ -109,6 +109,8 @@ def main(cfg: DictConfig):
 
     for p in procs:
         p.join()
+    if any(p.exitcode != 0 for p in procs):
+        raise SystemExit(1)
 
 if __name__ == '__main__':
     main()
