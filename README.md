@@ -32,6 +32,12 @@ pip install -e .
 ```
 
 
+## Google Colab
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/eltonbrlinhares/FoundAD/blob/main/colab/FoundAD_Colab.ipynb)
+
+`colab/FoundAD_Colab.ipynb` runs the demo, few-shot training and evaluation on a free Colab T4 GPU. DINOv3 weights are gated: request them from Meta and pass the emailed URL (or a local `.pth`) through the `DINOV3_WEIGHTS` environment variable, which `foundad/src/foundad.py` forwards to `torch.hub.load(..., weights=...)`. The notebook can also use DINOv2 (`app.meta.model=dinov2 app.meta.crop_size=518`), whose weights are public.
+
 ## Quick Start
 Before we start, please make sure you have the rights to use [DINOv3](https://github.com/facebookresearch/dinov3). Download our trained manifold projectors, and put them to `./logs/`. 
 |DINOv3-based|1-shot|2-shot|4-shot|
