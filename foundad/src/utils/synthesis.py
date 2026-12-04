@@ -72,7 +72,9 @@ def generate_target_foreground_mask(img: np.ndarray, subclass: str) -> np.ndarra
         target_background_mask = target_background_mask.astype(bool).astype(int)
         target_foreground_mask = 1 - target_background_mask
     else:
-        raise NotImplementedError("Unsupported foreground segmentation category")
+        # Custom categories (e.g. concrete surfaces): treat the whole image as foreground,
+        # as for texture classes (carpet, tile, wood...).
+        target_foreground_mask = np.ones_like(img_gray)
 
     target_foreground_mask = morphology.closing(
         target_foreground_mask, np.ones((6, 6), dtype=bool))
